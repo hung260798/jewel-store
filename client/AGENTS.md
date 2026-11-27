@@ -19,7 +19,7 @@ This file explains how AI/code agents should work in this repository.
 
 - Pages and routing are in src/pages
 - Shared UI components are in src/components
-- State management uses Zustand stores in src/hooks/storeSlices
+- State management uses Zustand stores in src/hooks/store/slices/types
 - Axios clients live in src/libraries
 - Types live in src/utils/types and src/utils/types2.ts
 

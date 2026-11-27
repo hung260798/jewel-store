@@ -4,14 +4,14 @@ import { signIn, useSession } from "next-auth/react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import style from "./index.module.css";
-import useLayer from "@/hooks/ui/layer";
+import useStore from "@/hooks/store";
 
 const { useBreakpoint } = Grid;
 
 export default function LoginPage() {
   const router = useRouter();
   const { data: session } = useSession();
-  const setGlobalLoading = useLayer((s) => s.setGlobalLoading);
+  const setGlobalLoading = useStore((s) => s.ui.loading.setLoading);
   const screens = useBreakpoint();
   const user = session?.user;
   if (!user) {
@@ -53,7 +53,8 @@ export default function LoginPage() {
             onFinishFailed={(errorInfo: any) => {
               console.log("Failed:", errorInfo);
             }}
-            autoComplete="off">
+            autoComplete="off"
+          >
             <div className="text-center py-2">
               <h3 className="text-lg mb-3">Đăng nhập tài khoản</h3>
             </div>
@@ -79,7 +80,8 @@ export default function LoginPage() {
                 { type: "email" },
                 { required: true, message: "Please input your username!" },
               ]}
-              className="font-semibold">
+              className="font-semibold"
+            >
               <Input
                 prefix={<UserOutlined className="site-form-item-icon" />}
                 placeholder="Username"
@@ -107,7 +109,8 @@ export default function LoginPage() {
               rules={[
                 { required: true, message: "Please input your password!" },
               ]}
-              className="font-semibold">
+              className="font-semibold"
+            >
               <Input
                 prefix={<LockOutlined className="site-form-item-icon" />}
                 type="password"
@@ -118,7 +121,8 @@ export default function LoginPage() {
             <Form.Item className="text-center py-3">
               <Button
                 htmlType="submit"
-                className="login-form-button bg-slate-800 text-white p-2 font-semibold">
+                className="login-form-button bg-slate-800 text-white p-2 font-semibold"
+              >
                 Đăng nhập
               </Button>
               <br />
@@ -126,7 +130,8 @@ export default function LoginPage() {
               <br />
               <Link
                 href="/dang-ky"
-                className="p-2 font-semibold">
+                className="p-2 font-semibold"
+              >
                 Đăng ký ngay!
               </Link>
             </Form.Item>

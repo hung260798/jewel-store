@@ -1,8 +1,8 @@
 import SwiperArrow from "@/components/Buttons/SwiperNavigation";
 import { ProductCard } from "@/components/Cards/Product";
 import { ASSET_URL } from "@/constants/URLS";
-import { appendDomain, cn } from "@/utils/stringUtils";
-import { Collection } from "@/utils/types/entityTypes";
+import { appendDomain, cn } from "@/utils/string";
+import { Collection } from "@/types/entityTypes";
 import { Image as AntdImage } from "antd";
 import React, { useCallback, useMemo, useRef, useState } from "react";
 import { Autoplay, EffectCoverflow, Navigation, Pagination } from "swiper";

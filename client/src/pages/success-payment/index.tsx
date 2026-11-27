@@ -1,10 +1,9 @@
-import React from "react";
+import useStore from "@/hooks/store";
 import { Button, Result } from "antd";
 import router from "next/router";
-import { useSaveOrderId } from "@/hooks/storeSlices/SaveOrderIdSlice";
 
 const CheckoutPayment = () => {
-  const { orderId } = useSaveOrderId((state) => state);
+  const orderId = useStore((state) => state.data.successOrder.order.id);
   return (
     <>
       <Result
@@ -17,7 +16,8 @@ const CheckoutPayment = () => {
             key="console"
             onClick={() => {
               router.push("/");
-            }}>
+            }}
+          >
             Trở về trang chủ
           </Button>,
         ]}

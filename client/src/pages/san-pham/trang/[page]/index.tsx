@@ -1,10 +1,10 @@
-import ProductsGrid from "@/components/PageSections/ProductsGrid";
+import ProductsPage_ from "@/components/PageSections/ProductsPage";
 import ErrorComponent from "@/components/Placeholders/Errors";
 import { ITEMS_PER_PAGE } from "@/constants";
 import { axiosClient } from "@/libraries/axiosConfig";
 import { devLog, printError } from "@/utils/log";
-import { Category, Product, Supplier } from "@/utils/types";
-import { GetList } from "@/utils/types/entityTypes";
+import { Category, Product, Supplier } from "@/types";
+import { GetList } from "@/types/entityTypes";
 import { GetStaticPaths, GetStaticProps, InferGetStaticPropsType } from "next";
 
 const ProductsPage = ({
@@ -25,7 +25,7 @@ const ProductsPage = ({
   ];
 
   return (
-    <ProductsGrid
+    <ProductsPage_
       filters={filters}
       amountOfProducts={amountOfProducts}
       products={products}

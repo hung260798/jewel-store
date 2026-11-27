@@ -5,18 +5,153 @@ import FilterDropdown, {
 } from "@/components/Dropdowns/Filter";
 import NoProduct from "@/components/Placeholders/NoProduct";
 import { ITEMS_PER_PAGE } from "@/constants";
-import {
-  useProductFilter,
-  useProductFilterImmer,
-} from "@/hooks/storeSlices/FilterProductSlice";
-import { Product } from "@/utils/types";
+import useStore, { selectCriteria } from "@/hooks/store";
+import { Product } from "@/types";
+import { FilterCriteria } from "@/types/store";
 import { FilterOutlined, SortAscendingOutlined } from "@ant-design/icons";
-import { useDebounce } from "@uidotdev/usehooks";
 import { Button, Modal, Pagination, Select, Spin, Tag } from "antd";
-import { useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import styles from "./style.module.css";
-import { FilterCriteria } from "@/hooks/storeSlices/SliceTypes";
-import { useShallow } from "zustand/react/shallow";
+import { useDebounceFilter } from "@/hooks/queries";
+
+export default function GridAndFilters({
+  filters,
+  data: { products: staticProducts, amountOfProducts: staticAmountOfProducts },
+  constCriteria,
+}: GridAndFiltersProps) {
+  const { isLoading: loading } = useDebounceFilter({
+    staticProducts,
+    staticAmount: staticAmountOfProducts,
+    constCriteria,
+  });
+  const topRef = useRef<HTMLDivElement>(null);
+  const skip = useStore((state) =>
+    state.data.products.filters.criteria.current
+      ? state.data.products.filters.criteria.current.skip || "0"
+      : "0"
+  );
+
+  const onPageChange = useCallback(() => {
+    const rect = topRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const isVisible = rect.top >= 0 && rect.bottom <= window.innerHeight;
+    if (!isVisible) {
+      topRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      useStore.setState((state) => {
+        // state.data.products.filters.result = null;
+        state.data.products.filters.criteria.current = null;
+      });
+    };
+  }, []);
+
+  useEffect(() => {
+    if (constCriteria) {
+      useStore.setState((state) => {
+        state.data.products.filters.criteria.default = constCriteria;
+      });
+    }
+    return () =>
+      useStore.setState((state) => {
+        state.data.products.filters.criteria.default = {};
+      });
+  }, [constCriteria]);
+
+  return (
+    <>
+      <div
+        id="grid-top"
+        ref={topRef}
+      ></div>
+      <FilterList filters={filters} />
+      <Spin spinning={loading}>
+        <ItemGrid
+          {...{
+            staticProducts,
+            staticAmountOfProducts,
+            skip,
+            onPageChange,
+            constCriteria: constCriteria || {},
+          }}
+        />
+      </Spin>
+    </>
+  );
+}
+
+const ItemGrid = memo(function ItemGrid({
+  staticProducts,
+  staticAmountOfProducts,
+  skip: skipStr,
+  onPageChange,
+  constCriteria,
+}: {
+  staticProducts: Product[];
+  staticAmountOfProducts: number;
+  constCriteria: Partial<FilterCriteria>;
+  skip: string;
+  onPageChange: () => void;
+}) {
+  const { data } = useDebounceFilter({
+    staticProducts,
+    staticAmount: staticAmountOfProducts,
+    constCriteria,
+  });
+  const products = data?.results ?? staticProducts;
+  const amount = data?.amountResults ?? staticAmountOfProducts;
+  const currentPage = Number(skipStr) / ITEMS_PER_PAGE + 1;
+  const isEmpty = products == null || products.length == 0;
+
+  return !isEmpty ? (
+    <>
+      <div className="mx-auto grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+        {products?.map((product) => {
+          return (
+            <ProductCard
+              key={product._id}
+              product={product}
+              hoverTransform={true}
+            />
+          );
+        })}
+      </div>
+      <Pagination
+        align="center"
+        defaultCurrent={1}
+        current={currentPage}
+        pageSize={ITEMS_PER_PAGE}
+        onChange={(page, pageSize) => {
+          const skipStr = (pageSize * (page - 1)).toString();
+          const limitStr = pageSize.toString();
+          useStore.setState((state) => {
+            if (state.data.products.filters.criteria.current) {
+              state.data.products.filters.criteria.current.skip = skipStr;
+              state.data.products.filters.criteria.current.limit = limitStr;
+            } else {
+              state.data.products.filters.criteria.current = {
+                skip: skipStr,
+                limit: limitStr,
+              };
+            }
+          });
+          onPageChange();
+        }}
+        total={amount}
+        style={{ padding: "2rem" }}
+        showSizeChanger={false}
+      />
+    </>
+  ) : (
+    <NoProduct />
+  );
+});
 
 type FilterProps = Parameters<typeof FilterDropdown>[0];
 
@@ -31,7 +166,8 @@ const predicate = (v: object): v is FilterProps & { options: NameAndId[] } =>
 
 function FilterIndicators(props: { filters: FilterProps[] }) {
   const { filters } = props;
-  const criteria = useProductFilterImmer((s) => s.filterCriteria);
+  // const criteria = useProductFilterImmer((s) => s.filterCriteria);
+  const criteria = useStore(selectCriteria);
   const categoryOptions =
     filters.filter(predicate).find((f) => f.fKey === "categoryId")?.options ||
     [];
@@ -69,9 +205,18 @@ function FilterIndicators(props: { filters: FilterProps[] }) {
 
 function FilterList(props: { filters: FilterProps[] }) {
   const { filters } = props;
-  const eraseCriteria = useProductFilterImmer((s) => s.eraseCriteria);
-  const setCriteria = useProductFilterImmer((s) => s.setCriteria);
+  const eraseCriteria = useStore((s) => s.data.products.filters.resetCriteria);
+  const setCriteria = useStore((s) => s.data.products.filters.setCriteria);
+  const setIds = useStore((s) => s.ui.overlays.setIds);
   const [modalOpening, setModalOpening] = useState(false);
+
+  useEffect(() => {
+    const handleDocumentClick = () => setIds([]);
+    document.addEventListener("click", handleDocumentClick);
+    return () => {
+      document.removeEventListener("click", handleDocumentClick);
+    };
+  }, [setIds]);
 
   if (!filters.length) {
     return null;
@@ -80,7 +225,7 @@ function FilterList(props: { filters: FilterProps[] }) {
     <div className="mb-4">
       {/* Filters mobile */}
       <Button
-        className="w-full lg:hidden"
+        className="lg:hidden mx-auto"
         size="large"
         onClick={() => setModalOpening(true)}
       >
@@ -90,27 +235,51 @@ function FilterList(props: { filters: FilterProps[] }) {
       </Button>
       <Modal
         open={modalOpening}
-        onOk={() => setModalOpening(false)}
         onCancel={() => setModalOpening(false)}
-        afterClose={() => {
-          if (modalOpening) setModalOpening(false);
-        }}
+        footer={null}
+        centered={false}
+        width={380}
         closable={true}
-        cancelText="Huỷ"
+        wrapClassName={styles.mobileFilterModal}
+        className="!rounded-2xl"
+        style={{ top: 12 }}
       >
-        <div className="overflow-auto max-h-[500px] my-5 mx-2 ">
-          <div className={`flex flex-col gap-4 ${styles.modalInner}`}>
+        <div className="mx-1 my-2">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <div>
+              <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-slate-400">
+                Lọc sản phẩm
+              </p>
+              <h3 className="text-base font-semibold text-slate-800">Bộ lọc</h3>
+            </div>
+            <Button
+              type="text"
+              onClick={() => {
+                eraseCriteria();
+                setModalOpening(false);
+              }}
+              className="!px-0 !text-blue-600"
+            >
+              Xóa tất cả
+            </Button>
+          </div>
+
+          <div className={`flex flex-col gap-2 ${styles.modalInner}`}>
             {filters.map((filter) => {
               return (
-                <FilterDropdown
+                <div
                   key={filter.fKey}
-                  {...filter}
-                />
+                  className="rounded-xl bg-slate-50 p-2"
+                >
+                  <FilterDropdown {...filter} />
+                </div>
               );
             })}
 
-            <div className="pl-0">
-              <span className="font-semibold">Sắp xếp theo</span>
+            <div className="rounded-xl bg-slate-50 p-2">
+              <span className="mb-2 block text-sm font-semibold text-slate-700">
+                Sắp xếp theo
+              </span>
               <Select
                 style={{ width: "100%" }}
                 options={[
@@ -123,31 +292,35 @@ function FilterList(props: { filters: FilterProps[] }) {
                 onSelect={(value) => {
                   switch (value) {
                     case "Sản phẩm mới nhất": {
-                      setCriteria({
+                      setCriteria((currentCrit) => ({
+                        ...currentCrit,
                         sortBy: "updatedDate",
                         sortOrder: "-1",
-                      });
+                      }));
                       break;
                     }
                     case "Sản phẩm bán chạy nhất": {
-                      setCriteria({
+                      setCriteria((currentCrit) => ({
+                        ...currentCrit,
                         sortBy: "amountSold",
                         sortOrder: "-1",
-                      });
+                      }));
                       break;
                     }
                     case "Giá cao đến thấp": {
-                      setCriteria({
+                      setCriteria((currentCrit) => ({
+                        ...currentCrit,
                         sortBy: "price",
                         sortOrder: "-1",
-                      });
+                      }));
                       break;
                     }
                     case "Giá thấp đến cao": {
-                      setCriteria({
+                      setCriteria((currentCrit) => ({
+                        ...currentCrit,
                         sortBy: "price",
                         sortOrder: "1",
-                      });
+                      }));
                       break;
                     }
                   }
@@ -156,13 +329,14 @@ function FilterList(props: { filters: FilterProps[] }) {
             </div>
 
             <Button
-              type="link"
+              type="primary"
+              block
               onClick={() => {
-                eraseCriteria();
+                setModalOpening(false);
               }}
               size="large"
             >
-              Xóa bộ lọc
+              Áp dụng
             </Button>
           </div>
         </div>
@@ -199,114 +373,5 @@ function FilterList(props: { filters: FilterProps[] }) {
       {/** Filtering tags */}
       <FilterIndicators {...props} />
     </div>
-  );
-}
-
-export default function GridAndFilters({
-  filters,
-  data: { products: staticProducts, amountOfProducts: staticAmountOfProducts },
-  constCriteria = {},
-}: GridAndFiltersProps) {
-  // console.log("GridAndFilter render");
-  const filterResult = useProductFilterImmer((s) => s.filterResult);
-  const amountFilterProduct = useProductFilterImmer((s) => s.amountResult);
-  // const eraseCriteria = useProductFilterImmer((s) => s.eraseCriteria);
-  // const setCriteria = useProductFilterImmer((s) => s.setCriteria);
-  const filter = useProductFilterImmer((s) => s.filter);
-  // const { filter } = useProductFilter();
-  const loading = useProductFilterImmer((s) => s.loading);
-  const products = filterResult ?? staticProducts;
-  const topRef = useRef<HTMLDivElement>(null);
-  const skip =
-    useProductFilterImmer(useShallow((s) => s.filterCriteria?.skip)) || "0";
-  const currentPage = Number(skip) / ITEMS_PER_PAGE + 1;
-  const filterCriteria = useProductFilterImmer((s) => s.filterCriteria);
-  const debounceCriteria = useDebounce(filterCriteria, 600);
-
-  useEffect(() => {
-    return () => {
-      useProductFilterImmer.setState((state) => {
-        state.filterResult = null;
-        state.filterCriteria = null;
-      });
-    };
-  }, []);
-
-  useEffect(() => {
-    // Scroll về đầu trang khi không ở đầu trang
-    const handleScroll = () => {
-      const rect = topRef.current?.getBoundingClientRect();
-      if (!rect) return;
-      const isVisible = rect.top >= 0 && rect.bottom <= window.innerHeight;
-      if (!isVisible) {
-        topRef.current?.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
-      }
-    };
-    if (debounceCriteria != null) {
-      filter(constCriteria);
-      handleScroll();
-    }
-  }, [
-    debounceCriteria?.categoryId?.join("-"),
-    debounceCriteria?.supplierId?.join("-"),
-    debounceCriteria?.priceRange?.[0],
-    debounceCriteria?.priceRange?.[1],
-    debounceCriteria?.skip,
-    debounceCriteria?.limit,
-  ]);
-
-  let grid: React.ReactNode = <NoProduct />;
-  if (products.length) {
-    grid = (
-      <>
-        <div className="mx-auto grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-          {products?.map((product) => {
-            return (
-              <ProductCard
-                key={product._id}
-                product={product}
-                hoverTransform={false}
-              />
-            );
-          })}
-        </div>
-        <Pagination
-          align="center"
-          defaultCurrent={1}
-          current={currentPage}
-          pageSize={ITEMS_PER_PAGE}
-          onChange={(page, pageSize) => {
-            const skipStr = (pageSize * (page - 1)).toString();
-            const limitStr = pageSize.toString();
-            useProductFilterImmer.setState((state) => {
-              state.loading = true;
-              state.filterCriteria = {
-                ...state.filterCriteria,
-                skip: skipStr,
-                limit: limitStr,
-                ...constCriteria,
-              };
-            });
-          }}
-          total={amountFilterProduct ?? staticAmountOfProducts}
-          style={{ marginTop: "2rem" }}
-          showSizeChanger={false}
-        />
-      </>
-    );
-  }
-
-  return (
-    <>
-      <div
-        id="grid-top"
-        ref={topRef}
-      ></div>
-      <FilterList filters={filters} />
-      <Spin spinning={loading}>{grid}</Spin>
-    </>
   );
 }

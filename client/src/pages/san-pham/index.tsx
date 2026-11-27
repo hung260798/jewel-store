@@ -1,4 +1,4 @@
-import ProductsGrid from "@/components/PageSections/ProductsGrid";
+import ProductsPage from "@/components/PageSections/ProductsPage";
 import ErrorComponent from "@/components/Placeholders/Errors";
 import { ITEMS_PER_PAGE } from "@/constants";
 import { axiosClient } from "@/libraries/axiosConfig";
@@ -10,7 +10,7 @@ import {
   Product as Pro,
   Supplier,
   WithId,
-} from "@/utils/types/entityTypes";
+} from "@/types/entityTypes";
 import { GetStaticProps, InferGetStaticPropsType } from "next";
 
 interface Props {
@@ -25,7 +25,7 @@ interface Props {
 
 type Product = WithId<Pro> & Active & { amountSold: number };
 
-const ProductsPage = ({
+const Page = ({
   data,
   error,
 }: InferGetStaticPropsType<typeof getStaticProps>) => {
@@ -36,7 +36,7 @@ const ProductsPage = ({
   const { products, categories, suppliers, amountOfProducts } = data;
 
   return (
-    <ProductsGrid
+    <ProductsPage
       filters={[
         { fKey: "categoryId", title: "Danh mục", options: categories },
         { fKey: "supplierId", title: "Thương hiệu", options: suppliers },
@@ -53,6 +53,7 @@ const ProductsPage = ({
       amountOfProducts={amountOfProducts}
       products={products}
       pageTitle={`San pham | Jewelry Shop`}
+      heroImage="/jewelry-dark-navy-blue-background-illustration-rich-color-shine-sparkle-luxurious-sophisticated-327540114.webp"
     />
   );
 };
@@ -96,4 +97,4 @@ export const getStaticProps = (async () => {
   }
 }) satisfies GetStaticProps<Props>;
 
-export default ProductsPage;
+export default Page;

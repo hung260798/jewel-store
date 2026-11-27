@@ -1,27 +1,16 @@
-import ProductsGrid from "@/components/PageSections/ProductsGrid";
+import ProductsPage from "@/components/PageSections/ProductsPage";
 import ErrorComponent from "@/components/Placeholders/Errors";
 import { ITEMS_PER_PAGE } from "@/constants";
 import { axiosClient } from "@/libraries/axiosConfig";
 import { devLog, printError } from "@/utils/log";
-import { Category, Product } from "@/utils/types";
-import { Supplier } from "@/utils/types/entityTypes";
+import { Category, Product } from "@/types";
+import { Supplier } from "@/types/entityTypes";
 import { GetStaticPaths, GetStaticProps, InferGetStaticPropsType } from "next";
 
 export default function CategoryPage(
   props: InferGetStaticPropsType<typeof getStaticProps>
 ) {
   const { category, products, suppliers, amountOfProducts, error } = props;
-  // const eraseCriteria = useProductFilterImmer((s) => s.eraseCriteria);
-  // const setCriteria = useProductFilterImmer((s) => s.setCriteria);
-
-  // useEffect(() => {
-  //   if (category) {
-  //     setCriteria({ categoryId: [category._id] });
-  //   }
-  //   return () => {
-  //     eraseCriteria();
-  //   };
-  // }, [category]);
 
   if (error || !category) {
     return (
@@ -45,7 +34,7 @@ export default function CategoryPage(
   ];
 
   return (
-    <ProductsGrid
+    <ProductsPage
       filters={filters}
       amountOfProducts={amountOfProducts}
       products={products}

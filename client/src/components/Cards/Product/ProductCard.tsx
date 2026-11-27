@@ -1,11 +1,10 @@
 import LazyFadeImage from "@/components/Images/LazyFadeImage";
 import { ASSET_URL } from "@/constants/URLS";
-import { appendDomain, cn } from "@/utils/stringUtils";
-import { Product } from "@/utils/types";
+import { Product } from "@/types";
+import { appendDomain, cn } from "@/utils/string";
 import { StarOutlined } from "@ant-design/icons";
-import { Button, Divider, Rate } from "antd";
+import { Divider, Rate } from "antd";
 import Link from "next/link";
-import { useRouter } from "next/router";
 import React from "react";
 
 interface Props {
@@ -21,8 +20,9 @@ interface Props {
   height?: number | string;
 }
 
+const placeholder = "/placeholder_ring.png";
+
 const ProductCard = (props: Props) => {
-  const router = useRouter();
   const {
     product,
     showOldPrice = false,
@@ -53,18 +53,19 @@ const ProductCard = (props: Props) => {
     currency: "VND",
   });
   const productSlug = slug || _id || "not-found";
-  const goToProductPage = () => {
-    router.push(`/san-pham/${productSlug}`);
-  };
+
+  const fallbackImg = placeholder;
+
   const horizontalJSX = (
     <div
       key={_id}
       style={{
         background: "linear-gradient(to bottom,#fff 0%,#f7f7f7 100%)",
+        // background: "#f7f7f7",
         ...style,
       }}
       className={cn(
-        `rounded-lg bg-white shadow-md w-full lg:text-sm`,
+        `rounded-lg bg-white w-full lg:text-sm`,
         "flex flex-col justify-between",
         className,
         hoverTransform &&
@@ -72,8 +73,8 @@ const ProductCard = (props: Props) => {
       )}
     >
       {/* Image */}
-      <div
-        onClick={goToProductPage}
+      <Link
+        href={`/san-pham/${productSlug}`}
         className={cn(
           "pt-[1.75rem] border-none text-center flex flex-1 justify-center items-center",
           "grow",
@@ -83,14 +84,15 @@ const ProductCard = (props: Props) => {
         <LazyFadeImage
           className={cn(
             `cursor-pointer transition-all ease-in-out delay-150 duration-300 w-[160px] lg:w-[200px] xl:w-[220px] aspect-square object-cover inline-block`,
-            classNames.image
-            // hoverTransform &&
-            //   "can-hover:hover:-translate-y-1 can-hover:hover:scale-[1.05] "
+            classNames.image,
+            hoverTransform &&
+              "can-hover:hover:-translate-y-1 can-hover:hover:scale-[1.05] "
           )}
           alt={name}
           src={appendDomain(imageUrl, ASSET_URL)}
+          fallback={fallbackImg}
         />
-      </div>
+      </Link>
       {/* Name,price,sold */}
       <div className="px-3 py-3">
         <div className={cn(`text-center`, classNames.linkWrapper)}>
@@ -173,25 +175,25 @@ const ProductCard = (props: Props) => {
                 product.imageUrl + `?v=${Date.now()}`,
                 ASSET_URL
               )}
-              // onClick={goToProductPage}
               className={cn(
-                "w-[140px] md:w-[160px] aspect-square object-center cursor-pointer transform transition-transform duration-500 ease-in-out object-contain"
-                // hoverTransform && "hover:scale-110"
+                "w-[140px] md:w-[160px] aspect-square object-center cursor-pointer transform transition-transform duration-500 ease-in-out object-contain",
+                hoverTransform && "hover:scale-110"
               )}
+              fallback={fallbackImg}
             />
           </Link>
         )}
       </div>
 
       {/* name,price,rate */}
-      <div
+      <Link
         style={{ height: 55 }}
-        className="text-center font-medium text-gray-800 line-clamp-2 cursor-pointer p-3"
-        onClick={goToProductPage}
+        className="text-center font-medium text-gray-800 line-clamp-2 cursor-pointer p-3 block"
+        href={`/san-pham/${productSlug}`}
         title={name}
       >
         {product.name}
-      </div>
+      </Link>
       <div
         className="text-center py-2 md:py-3 line-clamp-1"
         style={{ color: "#c48c46" }}
@@ -209,15 +211,16 @@ const ProductCard = (props: Props) => {
         />
       </div>
       <Divider className="my-2">
-        <Button
+        <Link
           className={cn(
             "bg-gradient-to-r from-amber-600 to-amber-700 text-white border-0 font-semibold text-sm",
-            hoverTransform && "hover:from-amber-700 hover:to-amber-800"
+            hoverTransform && "hover:from-amber-700 hover:to-amber-800",
+            "block px-2 py-1 rounded"
           )}
-          onClick={goToProductPage}
+          href={`/san-pham/${productSlug}`}
         >
           Chi tiết
-        </Button>
+        </Link>
       </Divider>
     </div>
   );

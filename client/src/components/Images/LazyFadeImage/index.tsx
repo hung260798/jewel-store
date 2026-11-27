@@ -2,7 +2,7 @@ import { Image } from "antd";
 import { useState } from "react";
 import style from "./style.module.css";
 import { ImageProps } from "antd/es/image";
-import { cn } from "@/utils/stringUtils";
+import { cn } from "@/utils/string";
 
 export type PropTypes = ImageProps & { domain?: string };
 

@@ -1,15 +1,15 @@
 import DropdownButton from "@/components/Buttons/DropdownButton";
-import { useProductFilterImmer } from "@/hooks/storeSlices/FilterProductSlice";
-import { FilterCriteria } from "@/hooks/storeSlices/SliceTypes";
-import useLayer from "@/hooks/ui/layer";
-import { cn } from "@/utils/stringUtils";
-import { NameAndId } from "@/utils/types/entityTypes";
+// import { useProductFilterImmer } from "@/hooks/storeSlices/FilterProductSlice";
+import { FilterCriteria } from "@/types/store";
+import { cn } from "@/utils/string";
+import { NameAndId } from "@/types/entityTypes";
 import { InputNumber, Slider } from "antd";
 import { ReactNode } from "react";
 // import { devLog } from "@/utils/log";
+import useStore, { selectCriteria } from "@/hooks/store";
 
 type Props = {
-  fKey: keyof FilterCriteria;
+  fKey: keyof FilterCriteria & string;
   title: string;
   position?: "left" | "right";
 } & (
@@ -24,29 +24,26 @@ type Props = {
     }
 );
 
-const FilterDropdown = (props: Props) => {
+const Component = (props: Props) => {
   const { fKey, title, position = "left" } = props;
   const filterKey = fKey;
-  const ids = useLayer((s) => s.ids);
-  const setIds = useLayer((s) => s.setIds);
-  const filterCriteria = useProductFilterImmer((s) => s.filterCriteria);
-  const _setCriteria = useProductFilterImmer((s) => s.setCriteria);
+  const ids = useStore((s) => s.ui.overlays.ids);
+  const setIds = useStore((s) => s.ui.overlays.setIds);
+  const dropdownOpen = ids.includes(fKey);
+  const filterCriteria = useStore(selectCriteria);
+  const _setCriteria = useStore((s) => s.data.products.filters.setCriteria);
   const setCriteria = (criteria: Partial<FilterCriteria>) => {
-    _setCriteria((current) => {
-      const mustResetPage = !!(
-        criteria.categoryId ||
-        criteria.supplierId ||
-        criteria.priceRange
-      );
-      if (!current) {
-        return { ...criteria, ...(mustResetPage ? { skip: "0" } : null) };
-      }
-      Object.entries(criteria).forEach(([k, v]) => {
-        current[k] = v;
-      });
-      if (mustResetPage) {
-        current.skip = "0";
-      }
+    const mustResetPage = !!(
+      criteria.categoryId ||
+      criteria.supplierId ||
+      criteria.priceRange
+    );
+    _setCriteria((currentCrit) => {
+      return {
+        ...currentCrit,
+        ...criteria,
+        ...(mustResetPage ? { skip: "0" } : null),
+      };
     });
   };
   const filterValue = filterCriteria?.[filterKey];
@@ -233,23 +230,30 @@ const FilterDropdown = (props: Props) => {
     <>
       {/**Small screen  */}
       <div className={`lg:hidden`}>
-        <div className={`flex items-center gap-2 px-0`}>
-          {isActive && (
-            <span
-              className={`w-2 h-2 rounded-full bg-blue-500 animate-pulse`}
-            ></span>
-          )}
-          <span
-            className={`font-semibold text-sm ${isActive ? "text-blue-600" : "text-gray-700"}`}
+        <div className="rounded-xl bg-slate-50 p-2">
+          <div className="flex items-center justify-between gap-2 px-1 py-0.5">
+            <div className="flex items-center gap-2 min-w-0">
+              {isActive && (
+                <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
+              )}
+              <span
+                className={`font-semibold text-sm truncate ${isActive ? "text-blue-600" : "text-slate-700"}`}
+              >
+                {title}
+              </span>
+            </div>
+            {isActive && (
+              <span className="text-[10px] font-medium uppercase tracking-wide text-blue-600">
+                ✓
+              </span>
+            )}
+          </div>
+          <div
+            className="mt-2 rounded-lg bg-white p-2"
+            onClick={(e) => e.stopPropagation()}
           >
-            {title}
-          </span>
-        </div>
-        <div
-          className={`pl-2 py-2 bg-gray-50 rounded-b-lg`}
-          onClick={(e) => e.stopPropagation()}
-        >
-          {dropdownContent}
+            {dropdownContent}
+          </div>
         </div>
       </div>
 
@@ -269,15 +273,15 @@ const FilterDropdown = (props: Props) => {
             "bg-white dark:bg-gray-800",
             position === "right" ? "right-0 left-auto" : "left-0",
             "h-0 overflow-clip",
-            { "h-auto opacity-100 scale-y-100": ids.includes(fKey) }
+            { "h-auto opacity-100 scale-y-100": dropdownOpen }
             // ids.includes(fKey) && "h-auto opacity-100 scale-y-100",
           )}
         >
-          {ids.includes(fKey) && dropdownContent}
+          {dropdownOpen && dropdownContent}
         </div>
         <DropdownButton
           onClick={() => {
-            if (!ids.includes(fKey)) {
+            if (!dropdownOpen) {
               setIds(() => [fKey]);
             } else {
               setIds((prev) => prev.filter((id) => id !== fKey));
@@ -286,7 +290,7 @@ const FilterDropdown = (props: Props) => {
           className={cn(
             isActive &&
               "bg-blue-50 border border-blue-300 text-blue-700 shadow-sm",
-            ids.includes(fKey) && "ring-1 ring-blue-200",
+            dropdownOpen && "ring-1 ring-blue-200",
             "hover:shadow-sm"
           )}
         >
@@ -298,7 +302,7 @@ const FilterDropdown = (props: Props) => {
           </span>
           <svg
             className={`w-4 h-4 flex-shrink-0 transition-transform duration-300 ${
-              ids.includes(fKey) ? "rotate-180 text-blue-600" : "text-gray-500"
+              dropdownOpen ? "rotate-180 text-blue-600" : "text-gray-500"
             }`}
             aria-hidden="true"
             fill="none"
@@ -347,7 +351,7 @@ function Sorter() {
     },
   ];
   return (
-    <FilterDropdown
+    <Component
       sorters={sorters}
       position="right"
       fKey="sorter"
@@ -356,4 +360,4 @@ function Sorter() {
   );
 }
 
-export { FilterDropdown as default, Sorter, type NameAndId };
+export { Component as default, Sorter, type NameAndId };

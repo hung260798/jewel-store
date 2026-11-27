@@ -1,5 +1,7 @@
 const path = require("path");
 
+const isProd = process.env.NODE_ENV === "production";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: false,
@@ -44,6 +46,7 @@ const nextConfig = {
   experimental: {
     // externalDir: true, // ✅ This is key
   },
+  distDir: isProd ? ".build" : ".next",
 };
 
 module.exports = nextConfig;

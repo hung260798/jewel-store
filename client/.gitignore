@@ -13,6 +13,7 @@
 /out/
 
 # production
+/build-prod/
 /build
 
 # misc

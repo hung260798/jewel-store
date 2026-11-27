@@ -1,17 +1,17 @@
-import { useCartStore } from "@/hooks/storeSlices/CartSlice";
-import { useSaveOrderId } from "@/hooks/storeSlices/SaveOrderIdSlice";
-import useAxiosAuth from "@/libraries/axiosAuth";
+// import { useCartStore } from "@/hooks/storeSlices/CartSlice";
+import CheckoutPay from "@/components/PageSections/CheckoutPay";
+import useStore from "@/hooks/store";
+// import { useSaveOrderId } from "@/hooks/store/slices/savedOrderId";
 import { axiosAuth } from "@/libraries/axiosConfig";
-import { catchErr } from "@/utils/log";
-import { devLog, printError } from "@/utils/log";
-import { PaymentMethod } from "@/utils/types/entityTypes";
+import { catchErr, devLog, printError } from "@/utils/log";
+import { PaymentMethod } from "@/types/entityTypes";
+import { phoneRegex } from "@/utils/validate/schemas";
 import {
   Button,
   Card,
   Col,
   Divider,
   Form,
-  Grid,
   Input,
   Radio,
   Row,
@@ -24,8 +24,6 @@ import { useSession } from "next-auth/react";
 import Image from "next/image";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
-import CheckoutPay from "@/components/PageSections/CheckoutPay";
-import { phoneRegex } from "@/utils/validate/utilSchemas";
 
 interface NameId {
   Id: number;
@@ -51,16 +49,12 @@ type PageProps = {
   error?: string;
 };
 
-const { useBreakpoint } = Grid;
-
 const CheckoutPage = (props: PageProps) => {
-  const screens = useBreakpoint();
-  const { dataMethod } = props;
   const router = useRouter();
-  useAxiosAuth();
   const { data: session } = useSession();
   const user = session?.user;
-  const { saveOrderId } = useSaveOrderId((state) => state);
+  // const { saveOrderId } = useSaveOrderId((state) => state);
+  const saveOrderId = useStore((state) => state.data.successOrder.order.save);
   const [cities, setCities] = useState<City[]>([]);
   const [districts, setDistricts] = useState<District[]>([]);
   const [wards, setWards] = useState<Ward[]>([]);
@@ -71,8 +65,8 @@ const CheckoutPage = (props: PageProps) => {
     lon: unknown;
   }>();
 
-  const itemsCheckout = useCartStore((state) => state.itemsCheckout);
-  const remove = useCartStore((state) => state.remove);
+  const itemsCheckout = useStore((state) => state.data.cart.items.checkout);
+  const remove = useStore((state) => state.data.cart.actions.remove);
 
   //Lấy danh sách tỉnh thành
   useEffect(() => {

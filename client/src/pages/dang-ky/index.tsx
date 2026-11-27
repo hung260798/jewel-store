@@ -4,10 +4,10 @@ import { ReactNode, useState } from "react";
 import style from "./index.module.css";
 // import "bootstrap/dist/css/bootstrap.min.css"; // Import bootstrap CSS
 import { API_URL } from "@/constants/URLS";
-import { useAuthStore } from "@/hooks/storeSlices/AuthSlice";
+// import { useAuthStore } from "@/hooks/storeSlices/AuthSlice";
 import { devLog, logError, printError } from "@/utils/log";
-import { User } from "@/utils/types";
-import { WithTimeStamp } from "@/utils/types/entityTypes";
+import { User } from "@/types";
+import { WithTimeStamp } from "@/types/entityTypes";
 import {
   // PlusOutlined,
   UploadOutlined,
@@ -30,7 +30,7 @@ const { useBreakpoint } = Grid;
 function Register() {
   const [file, setFile] = useState<RcFile | null>(null);
   const screen = useBreakpoint();
-  const { login } = useAuthStore((state) => state);
+  // const { login } = useAuthStore((state) => state);
   const [registerForm] = Form.useForm();
   const displayError = (err: unknown) => {
     message.error(printError(err));
@@ -59,7 +59,7 @@ function Register() {
             .post(`${API_URL}/upload/customers/${_id}/image`, formData)
             .catch(displayError);
         }
-        login({ email, password });
+        // login({ email, password });
         message.success("Đăng ký thành công !!", 1.5);
       })
       .catch(displayError);
@@ -78,7 +78,8 @@ function Register() {
           maxWidth: screen.xl ? "100%" : "500px",
           overflow: "hidden",
           height: screen.lg ? "100%" : undefined,
-        }}>
+        }}
+      >
         <Form
           className={`container ${style.form}`}
           form={registerForm}
@@ -88,7 +89,8 @@ function Register() {
           // labelCol={screen.xl ? { span: 6 } : undefined}
           // wrapperCol={screen.xl ? { span: 14 } : undefined}
           layout="vertical"
-          style={{ width: " 100%" }}>
+          style={{ width: " 100%" }}
+        >
           <div className={`row`}>
             <Form.Item
               name="firstName"
@@ -96,7 +98,8 @@ function Register() {
               rules={[{ required: true, message: "Vui lòng nhập tên của bạn" }]}
               style={{
                 width: "calc(100% - 0px)",
-              }}>
+              }}
+            >
               <MyCustomAntdInput
                 placeHolder="Tên"
                 className="w-full"
@@ -106,7 +109,8 @@ function Register() {
             <Form.Item
               name="lastName"
               hasFeedback
-              rules={[{ required: true, message: "Vui lòng nhập họ của bạn" }]}>
+              rules={[{ required: true, message: "Vui lòng nhập họ của bạn" }]}
+            >
               <MyCustomAntdInput
                 placeHolder="Họ"
                 className="w-full"
@@ -121,7 +125,8 @@ function Register() {
                   required: true,
                   message: "Vui lòng nhập email của bạn",
                 },
-              ]}>
+              ]}
+            >
               <MyCustomAntdInput
                 placeHolder="Email"
                 className="w-full"
@@ -136,7 +141,8 @@ function Register() {
                   required: true,
                   message: "Vui lòng nhập địa chỉ",
                 },
-              ]}>
+              ]}
+            >
               <MyCustomAntdInput
                 placeHolder="Địa chỉ"
                 className="w-full"
@@ -150,7 +156,8 @@ function Register() {
                   required: true,
                   message: "Vui lòng nhập mật khẩu",
                 },
-              ]}>
+              ]}
+            >
               <MyCustomAntdInput
                 placeHolder="Mật khẩu"
                 className="w-full"
@@ -166,7 +173,8 @@ function Register() {
                   required: true,
                   message: "Vui lòng nhập số điện thoại",
                 },
-              ]}>
+              ]}
+            >
               <MyCustomAntdInput
                 placeHolder="Số điện thoại"
                 className="w-full"
@@ -214,7 +222,8 @@ function Register() {
               type="primary"
               htmlType="submit"
               className="w-full lg:w-fit"
-              size={screen.lg ? "middle" : "large"}>
+              size={screen.lg ? "middle" : "large"}
+            >
               Đăng ký
             </Button>
             <Button
@@ -224,7 +233,8 @@ function Register() {
               size={screen.lg ? "middle" : "large"}
               onClick={() => {
                 router.push("/dang-nhap");
-              }}>
+              }}
+            >
               Đăng nhập
             </Button>
           </div>
@@ -239,7 +249,8 @@ function Register() {
           <Row style={{ height: "100%" }}>
             <Col
               span={16}
-              className={`${style.column} h-full`}>
+              className={`${style.column} h-full`}
+            >
               <div className={style.brand}>
                 <div className={style.title}>JewelShop</div>
                 <div className={style.slogan}>Nâng tầm thời trang của bạn</div>
@@ -286,12 +297,12 @@ export const UploadInput = (props: UploadInpupProps) => {
       fileList={value?.fileList || state?.fileList}
       listType="text"
       id={id}
-      {...uploadProps}>
+      {...uploadProps}
+    >
       {children ?? <Button icon={<UploadOutlined />} />}
     </Upload>
   );
 };
-
 
 import { Input } from "antd";
 import { ComponentProps } from "react";

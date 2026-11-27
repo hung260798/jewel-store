@@ -1,16 +1,17 @@
-import ProductsGrid from "@/components/PageSections/ProductsGrid";
-import { useProdsSearch } from "@/hooks/storeSlices/PropsSearchSlice";
+import ProductsPage from "@/components/PageSections/ProductsPage";
+import useStore from "@/hooks/store";
 import { SearchOutlined } from "@ant-design/icons";
 
 function SearchPage() {
-  const { searchResult, searchKeyword } = useProdsSearch((state) => state);
-  // const { add, items: itemsCart, increase } = useBoundStore((state) => state.cart);
+  const searchKeyword = useStore(
+    (state) => state.data.products.filters.criteria.current?.keyword
+  );
 
   return (
-    <ProductsGrid
+    <ProductsPage
       filters={[]}
-      amountOfProducts={searchResult?.length || 0}
-      products={searchResult}
+      amountOfProducts={0}
+      products={[]}
       pageTitle="Tim kiem"
       slots={{
         hero: (

@@ -1,9 +1,9 @@
 import ErrorComponent from "@/components/Placeholders/Errors";
-import { useCartStore } from "@/hooks/storeSlices/CartSlice";
+import useStore from "@/hooks/store";
 import { axiosClient } from "@/libraries/axiosConfig";
 import { devLog, printError } from "@/utils/log";
-import { Product } from "@/utils/types";
-import { GetMany } from "@/utils/types/entityTypes";
+import { Product } from "@/types";
+import { GetMany } from "@/types/entityTypes";
 import { Button, Form, Input, Rate, message } from "antd";
 import type { GetStaticPaths, GetStaticProps } from "next";
 import { useSession } from "next-auth/react";
@@ -11,7 +11,7 @@ import Head from "next/head";
 import router from "next/router";
 import { MouseEvent } from "react";
 import { ASSET_URL } from "@/constants/URLS";
-import { appendDomain } from "@/utils/stringUtils";
+import { appendDomain } from "@/utils/string";
 import React, { useState } from "react";
 import { FreeMode, Navigation } from "swiper";
 import "swiper/css";
@@ -29,11 +29,12 @@ const ProductDetailPage = (props: Props) => {
   const { product, error } = props;
   const { data: session } = useSession();
   const user = session?.user;
-  const add = useCartStore((state) => state.add);
-  const itemsInCart = useCartStore((state) => state.items);
-  const increase = useCartStore((state) => state.increase);
-  const removeAllCheckoutItems = useCartStore((state) => state.removeAllCheck);
-  const addToCheckout = useCartStore((state) => state.addCheck);
+  const add = useStore((state) => state.data.cart.actions.add);
+  const cartItems = useStore((state) => state.data.cart.items.all);
+  const setItemsCheckout = useStore(
+    (state) => state.data.cart.actions.setItemsCheckout
+  );
+  const increase = (product: Product) => add({ product, quantity: 1 });
   const [commentForm] = Form.useForm();
   if (error || !product) {
     return (
@@ -92,12 +93,11 @@ const ProductDetailPage = (props: Props) => {
       router.push("/dang-nhap");
       message.warning("Vui lòng đăng nhập để thêm vào giỏ hàng!!", 1.5);
     } else {
-      const productId = product._id;
-      const productExists = itemsInCart.some(
-        (item) => item.product._id === productId
+      const productExists = cartItems.some(
+        (item) => item.product._id === product._id
       );
       if (productExists === true) {
-        increase(productId);
+        increase(product);
         message.success(
           {
             content: "Thêm 1 sản phẩm vào giỏ hàng!",
@@ -119,14 +119,31 @@ const ProductDetailPage = (props: Props) => {
     handleAddToCart();
   };
   const handleCheckout: (e: MouseEvent) => void = () => {
-    if (!user) {
-      router.push("/dang-nhap");
-      message.warning("Vui lòng đăng nhập để thêm vào giỏ hàng!!", 1.5);
-    } else {
-      removeAllCheckoutItems();
-      addToCheckout({ product: product, quantity: 1 });
+    const checkStock = async (productId: string) => {
+      try {
+        const response = await axiosClient.get(`/products/${productId}`);
+        const {
+          data: { stock },
+        } = response;
+        if (stock <= 0) return false;
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    const asyncCheckout = async () => {
+      if (!user) {
+        router.push("/dang-nhap");
+        return message.warning("Vui lòng đăng nhập để thanh toán!", 1.5);
+      }
+      const canCheckout = await checkStock(product._id);
+      if (!canCheckout) {
+        return message.error("Sản phẩm đã hết hàng", 1.5);
+      }
+      setItemsCheckout([{ product: product, quantity: 1 }]);
       router.push("/checkout");
-    }
+    };
+    asyncCheckout();
   };
   const { name, averageRate, price, discount, stock, description } = product;
 

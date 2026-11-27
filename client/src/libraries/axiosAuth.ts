@@ -9,6 +9,7 @@ const useAxiosAuth = (instance: AxiosInstance = axiosAuth) => {
   const { data: session } = useSession();
   const refreshToken = useRefreshToken();
   useEffect(() => {
+    if (!session) return;
     const requestIntercept = instance.interceptors.request.use(
       (config) => {
         config.headers["Authorization"] = `Bearer ${session?.user.token}`;
@@ -53,7 +54,7 @@ const useAxiosAuth = (instance: AxiosInstance = axiosAuth) => {
 
             prevRequest.headers["Authorization"] =
               `Bearer ${session?.user?.token}`;
-            return instance?.(prevRequest);
+            return instance(prevRequest);
           }
 
           return Promise.reject(error);
@@ -72,7 +73,7 @@ const useAxiosAuth = (instance: AxiosInstance = axiosAuth) => {
         instance?.interceptors.response.eject(responseIntercept);
       }
     };
-  }, [refreshToken, session]);
+  }, [refreshToken, session, instance]);
 
   return instance;
 };

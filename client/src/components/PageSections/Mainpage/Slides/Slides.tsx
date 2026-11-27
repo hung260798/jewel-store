@@ -1,16 +1,15 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import React, { useEffect, useRef, useState } from "react";
+import SafeImage from "@/components/Images/SafeImage";
+import { ASSET_URL } from "@/constants/URLS";
+import { appendDomain } from "@/utils/string";
+import { Slide } from "@/types/entityTypes";
+import router from "next/router";
+import React, { useRef } from "react";
+import { Autoplay, HashNavigation, Navigation, Pagination } from "swiper";
+import "swiper/css";
+import "swiper/css/navigation";
+import "swiper/css/pagination";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Swiper as SwiperClass } from "swiper/types";
-import "swiper/css";
-import "swiper/css/pagination";
-import "swiper/css/navigation";
-import { Pagination, Navigation, HashNavigation, Autoplay } from "swiper";
-import SafeImage from "@/components/Images/SafeImage";
-import { Slide } from "@/utils/types/entityTypes";
-import { appendDomain } from "@/utils/stringUtils";
-import router from "next/router";
-import { ASSET_URL } from "@/constants/URLS";
 
 // const imageRatio = 3.08;
 

@@ -119,7 +119,8 @@ router.get(
       query: Joi.object({
         categoryId: Joi.array().items(IdStr2),
         supplierId: Joi.array().items(IdStr2),
-        productName: Joi.string(),
+        productName: Joi.string().allow(""),
+        name: Joi.string().allow(""),
         fromPrice: Joi.number()
           .integer()
           .min(0)
@@ -202,6 +203,11 @@ router.get(
         createdDateTo,
       } = req.query;
 
+      const searchKeyword = productName !== undefined ? productName : req.query.name;
+      if (typeof searchKeyword === "string" && searchKeyword.trim().length < 3) {
+        return res.json({ results: [], amountResults: 0 });
+      }
+
       const {
         skip = 0,
         limit = 10,
@@ -238,8 +244,8 @@ router.get(
           supplierId ? { supplierId: { $in: supplierId } } : null,
           fromPrice ? { price: { $gte: Number(fromPrice) } } : null,
           toPrice ? { price: { $lte: Number(toPrice) } } : null,
-          productName
-            ? { name: { $regex: new RegExp(productName, "i") } }
+          searchKeyword
+            ? { name: { $regex: new RegExp(searchKeyword.trim(), "i") } }
             : null,
           fromStock ? { stock: { $gte: Number(fromStock) } } : null,
           toStock ? { stock: { $lte: Number(toStock) } } : null,
@@ -265,9 +271,11 @@ router.get(
         // Otherwise, ensure only active, non-deleted products are returned
         queryFilter.$and.push({ isDeleted: false }, { active: true });
       }
+      const sortField =
+        sortBy === "createdAt" ? "createdDate" : sortBy === "id" ? "_id" : sortBy;
       const sortPattern = {};
-      if (sortBy && sortOrder) {
-        sortPattern[sortBy] = sortOrder;
+      if (sortField && sortOrder) {
+        sortPattern[sortField] = sortOrder;
       }
       sortPattern.isDeleted ??= 1;
       sortPattern._id ??= 1;

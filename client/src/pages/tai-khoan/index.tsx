@@ -1,8 +1,7 @@
 import { ASSET_URL } from "@/constants/URLS";
-import useAxiosAuth from "@/libraries/axiosAuth";
 import { devLog } from "@/utils/log";
-import { appendDomain, cn } from "@/utils/stringUtils";
-import { Customer } from "@/utils/types/entityTypes";
+import { appendDomain, cn } from "@/utils/string";
+import { Customer } from "@/types/entityTypes";
 import {
   EditOutlined,
   EnvironmentOutlined,
@@ -37,12 +36,11 @@ const { Title } = Typography;
 const { useBreakpoint } = Grid;
 const { Text } = Typography;
 
+// Default export
 const AccountPage = () => {
   const { data: session, status } = useSession();
   const user = session?.user;
   const [keyActive, setKeyActive] = useState<string>("information");
-
-  const screens = useBreakpoint();
 
   const itemsNavbar = [
     {
@@ -107,45 +105,35 @@ const AccountPage = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 lg:py-8 lg:px-4">
       <Card
-        className="max-w-6xl min-h-[40rem] mx-auto w-full shadow-2xl rounded-2xl overflow-hidden"
+        className="max-w-6xl mx-auto w-full shadow-2xl rounded-2xl overflow-hidden min-h-screen"
         variant="borderless"
-        style={{ background: "rgba(255, 255, 255, 0.95)" }}
+        style={{ background: "rgba(255, 255, 255, 0.95)", padding: "0px" }}
+        // styles={{ body: { padding: "0px" } }}
       >
-        <div className="sm:container mx-auto w-full bg-transparent flex flex-col lg:flex-row ">
+        <div className="sm:container mx-auto w-full bg-transparent flex flex-col lg:flex-row">
           {/* Mobile sidebar */}
           <div className="bg-gradient-to-r from-indigo-500 to-purple-500 p-4 rounded-t-2xl -mx-4 -mt-4 mb-4 lg:hidden">
-            <Menu
-              mode={screens.sm ? "horizontal" : "vertical"}
-              defaultSelectedKeys={["information"]}
-              selectedKeys={[keyActive]}
-              items={itemsNavbar.map((item) => ({
-                ...item,
-                style: {
-                  color: "rgba(255, 255, 255, 0.9)",
-                },
-                className: "menu-item-custom-mobile",
-              }))}
-              onClick={(e) => {
-                setKeyActive(e.key);
-              }}
-              style={{
-                background: "transparent",
-                borderBottom: "none",
-                marginTop: "12px",
-              }}
-            />
-            <style>{`
-                .ant-menu .menu-item-custom-mobile {
-                  color: rgba(255, 255, 255, 0.9) !important;
-                }
-                .ant-menu .menu-item-custom-mobile:hover {
-                  color: white !important;
-                }
-                .ant-menu .menu-item-custom-mobile.ant-menu-item-selected {
-                  color: white !important;
-                  font-weight: 600 !important;
-                }
-              `}</style>
+            <div className="flex flex-col gap-2">
+              {itemsNavbar.map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => setKeyActive(item.key)}
+                  className={cn(
+                    "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-all duration-200 cursor-pointer",
+                    keyActive === item.key
+                      ? "bg-white/20 text-white shadow-sm"
+                      : "text-white/90 hover:bg-white/10 hover:text-white"
+                  )}
+                  style={{
+                    cursor: "pointer",
+                  }}
+                >
+                  <span className="text-base">{item.icon}</span>
+                  <span className="truncate">{item.label}</span>
+                </button>
+              ))}
+            </div>
           </div>
           {/* Desktop sidebar */}
           <div
@@ -157,46 +145,28 @@ const AccountPage = () => {
             }}
             className="hidden lg:block relative shrink-0 rounded-l-2xl pt-2"
           >
-            {/* Menu */}
-            <Menu
-              mode="inline"
-              defaultSelectedKeys={["information"]}
-              selectedKeys={[keyActive]}
-              items={itemsNavbar.map((item) => ({
-                ...item,
-                style: {
-                  color: "rgba(255, 255, 255, 0.9)",
-                  margin: "4px 8px",
-                  borderRadius: "8px",
-                },
-                className: "menu-item-custom",
-              }))}
-              onClick={(e) => {
-                setKeyActive(e.key);
-              }}
-              style={{
-                background: "transparent",
-                borderRight: "none",
-              }}
-            />
-            <style>{`
-                .ant-menu .menu-item-custom {
-                  color: rgba(255, 255, 255, 0.9) !important;
-                  border-radius: 8px !important;
-                }
-                .ant-menu .menu-item-custom:hover {
-                  background: rgba(255, 255, 255, 0.15) !important;
-                  color: white !important;
-                }
-                .ant-menu .menu-item-custom.ant-menu-item-selected {
-                  background: rgba(255, 255, 255, 0.25) !important;
-                  color: white !important;
-                  font-weight: 600 !important;
-                }
-                .ant-menu .menu-item-custom.ant-menu-item-selected::after {
-                  display: none !important;
-                }
-              `}</style>
+            <div className="flex flex-col gap-2 p-2">
+              {itemsNavbar.map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => setKeyActive(item.key)}
+                  className={cn(
+                    "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-all duration-200",
+                    keyActive === item.key
+                      ? "bg-white/25 text-white font-semibold shadow-sm"
+                      : "text-white/90 hover:bg-white/15 hover:text-white"
+                  )}
+                  style={{
+                    cursor: "pointer",
+                    pointerEvents: "auto",
+                  }}
+                >
+                  <span className="text-base">{item.icon}</span>
+                  <span className="truncate">{item.label}</span>
+                </button>
+              ))}
+            </div>
           </div>
           {/* Content */}
           <div className="bg-white shadow-inner -m-4 lg:m-0 lg:grow rounded-b-2xl lg:rounded-r-2xl overflow-clip">
@@ -219,8 +189,6 @@ const AccountPage = () => {
 };
 
 const AccountInformation = () => {
-  const axiosInstance = useAxiosAuth();
-
   const [form] = Form.useForm();
   const [passwordForm] = Form.useForm();
   const [refresh, setRefresh] = useState(0);
@@ -252,7 +220,7 @@ const AccountInformation = () => {
     try {
       await update(dataToUpdate);
       if (user?._id) {
-        await axiosInstance.patch(`/customers/${user?._id}`, dataToUpdate);
+        await axiosAuth.patch(`/customers/${user?._id}`, dataToUpdate);
       }
       message.success("Cập nhật thông tin thành công!");
       setIsEditing(false);
@@ -277,7 +245,7 @@ const AccountInformation = () => {
       setLoading(true);
       message.loading("Đang đổi mật khẩu...", 1.5);
 
-      await axiosInstance.patch(`/customers/${user?._id}`, {
+      await axiosAuth.patch(`/customers/${user?._id}`, {
         password: values.newPassword,
       });
 
@@ -348,9 +316,9 @@ const AccountInformation = () => {
       {/* Profile Section */}
       <div
         className="mb-6 border-0 shadow-md rounded-none overflow-hidden"
-        style={{
-          background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-        }}
+        // style={{
+        //   background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+        // }}
       >
         <div className="flex flex-col md:flex-row items-center gap-6 p-4">
           <div className="relative">
@@ -364,7 +332,7 @@ const AccountInformation = () => {
               name="file"
               customRequest={async (options) => {
                 try {
-                  await axiosInstance.postForm(
+                  await axiosAuth.postForm(
                     `/upload/customers/${user._id}/image`,
                     { file: options.file }
                   );
@@ -380,14 +348,14 @@ const AccountInformation = () => {
             </Upload>
           </div>
 
-          <div className="text-center md:text-left flex-1 text-white">
+          <div className="text-center md:text-left flex-1">
             <Title
               level={3}
-              className="!text-white !mb-1"
+              className=" !mb-1"
             >
               {user.firstName} {user.lastName}
             </Title>
-            <Text className="text-white/80 text-lg">{user.email}</Text>
+            <Text className="text-lg">{user.email}</Text>
             <div className="mt-3 flex flex-wrap gap-2 justify-center md:justify-start">
               {user.phoneNumber && (
                 <Tag
@@ -664,9 +632,9 @@ const AccountInformation = () => {
   );
 };
 
-import { axiosClient } from "@/libraries/axiosConfig";
+import { axiosAuth, axiosClient } from "@/libraries/axiosConfig";
 import { printError } from "@/utils/log";
-import { Order, OrderDetail } from "@/utils/types/entityTypes";
+import { Order, OrderDetail } from "@/types/entityTypes";
 import { RestOutlined, SearchOutlined } from "@ant-design/icons";
 import {
   // Col,
@@ -687,7 +655,6 @@ const AccountOrders = () => {
   const user = session?.user;
   const screens = useBreakpoint();
 
-  const axiosAuth = useAxiosAuth();
   const [userOrders, setUserOrders] = useState<Order[]>([]);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   //TableLoading
@@ -745,7 +712,7 @@ const AccountOrders = () => {
           setLoadingTable(false);
         });
     }
-  }, [axiosAuth, user, user?._id]);
+  }, [user, user?._id]);
 
   const ordersColumn: ColumnsType<OrderDetail> = [
     {

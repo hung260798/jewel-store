@@ -339,7 +339,7 @@ router.get("/15", async (req, res) => {
   }
 });
 
-// Show customer firstName, lastName, address
+// Lấy danh sách đơn hàng kèm thông tin KH (firstName, lastName, address)
 router.get("/16", (req, res) => {
   try {
     Order.aggregate()
@@ -372,7 +372,7 @@ router.get("/16", (req, res) => {
   }
 });
 
-// List products with category and supplier full info
+// Lấy danh sách SP kèm thông tin danh mục và nguồn cung
 router.get("/17", (req, res) => {
   try {
     Product.aggregate()
@@ -667,7 +667,7 @@ router.get("/22", function (req, res) {
   }
 });
 
-// ???
+// Tính tổng tiền từng đơn hàng (theo giá sau discount) và tổng doanh thu
 router.get("/23", function (req, res) {
   try {
     // const s = { $subtract: [100, '$orderDetails.discount'] };
@@ -945,7 +945,7 @@ router.get("/25", function (req, res) {
   }
 });
 
-// Xem lại?
+// Tìm các nguồn cung (supplier) có SP không bán được trong khoảng ngày X đến ngày Y
 router.get("/26", function (req, res) {
   try {
     let { fromDate, toDate } = req.query;
@@ -1145,6 +1145,7 @@ router.get("/27", function (req, res) {
   }
 });
 
+// Xếp hạng NV theo tổng doanh thu bán hàng trong năm (chỉ đơn COMPLETED)
 router.get(
   "/27b",
   ...allowPositions("employee"),
@@ -1224,6 +1225,44 @@ router.get(
   },
 );
 
+// Lấy danh sách toàn bộ category cùng x sản phẩm mới nhất của mỗi category vào trường products (Câu 28)
+router.get(["/28", "/categories-latest-products"], async (req, res) => {
+  try {
+    const limit = Math.max(
+      1,
+      parseInt(req.query.x || req.query.limit, 10) || 5,
+    );
+
+    const result = await Category.aggregate([
+      {
+        $lookup: {
+          from: "products",
+          let: { categoryId: "$_id" },
+          pipeline: [
+            {
+              $match: {
+                $expr: { $eq: ["$categoryId", "$$categoryId"] },
+              },
+            },
+            {
+              $sort: { createdDate: -1, _id: -1 },
+            },
+            {
+              $limit: limit,
+            },
+          ],
+          as: "products",
+        },
+      },
+    ]);
+
+    res.send({ results: result });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+// Lấy danh sách các giá trị discount phân biệt của SP
 router.get("/29", function (req, res) {
   try {
     let { fromDate, toDate } = req.query;
@@ -1366,6 +1405,7 @@ router.get("/30a", function (req, res) {
   }
 });
 
+// Tính tổng doanh thu top 3 đơn hàng từ ngày X đến ngày Y
 router.get("/33", function (req, res) {
   try {
     let { fromDate, toDate } = req.query;

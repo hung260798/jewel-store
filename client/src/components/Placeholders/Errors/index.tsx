@@ -1,12 +1,14 @@
-import { Result, Button } from "antd";
-import { HomeOutlined } from "@ant-design/icons";
+import { HomeOutlined, StepBackwardOutlined } from "@ant-design/icons";
+import { Button, Result } from "antd";
 import Link from "next/link";
+import { useRouter } from "next/router";
 
 interface ErrorProps {
   statusCode: number;
 }
 
 function ErrorComponent({ statusCode }: ErrorProps) {
+  const router = useRouter();
   const getErrorInfo = (code: number) => {
     const errorMap: Record<number, { title: string; subTitle: string }> = {
       404: {
@@ -59,15 +61,27 @@ function ErrorComponent({ statusCode }: ErrorProps) {
             <p className="text-base text-gray-600 mt-2">{errorInfo.subTitle}</p>
           }
           extra={
-            <Link href="/">
-              <Button
-                type="primary"
-                size="large"
-                icon={<HomeOutlined />}
-                className="mt-4">
-                Quay về trang chủ
-              </Button>
-            </Link>
+            <div className="">
+              <Link href="/">
+                <Button
+                  type="primary"
+                  size="large"
+                  icon={<HomeOutlined />}
+                  className="mt-4"
+                >
+                  Quay về trang chủ
+                </Button>
+                <Button
+                  type="default"
+                  size="large"
+                  icon={<StepBackwardOutlined />}
+                  className="mt-4 ml-4"
+                  onClick={() => router.back()}
+                >
+                  Quay lại
+                </Button>
+              </Link>
+            </div>
           }
           style={{
             padding: "0",

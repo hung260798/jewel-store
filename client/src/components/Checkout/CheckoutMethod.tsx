@@ -1,6 +1,6 @@
 import { ASSET_URL } from "@/constants/URLS";
-import { appendDomain } from "@/utils/stringUtils";
-import { PaymentMethod } from "@/utils/types/entityTypes";
+import { appendDomain } from "@/utils/string";
+import { PaymentMethod } from "@/types/entityTypes";
 import { Button, Card, Col, Row, Space, Statistic } from "antd";
 import Image from "next/image";
 import { useState } from "react";

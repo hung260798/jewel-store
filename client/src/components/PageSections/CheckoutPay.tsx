@@ -1,14 +1,12 @@
 import { LazyFadeImage } from "@/components/Images";
 import { API_URL, ASSET_URL } from "@/constants/URLS";
-import { useCartStore } from "@/hooks/storeSlices/CartSlice";
-import { appendDomain } from "@/utils/stringUtils";
-import { MinusOutlined, PlusOutlined } from "@ant-design/icons";
-import { Button, Divider } from "antd";
+import useStore from "@/hooks/store";
+import { appendDomain } from "@/utils/string";
+import { Divider } from "antd";
 import Link from "next/link";
 
 const CheckoutPay = () => {
-  const itemsCheckout = useCartStore((state) => state.itemsCheckout);
-  const addToCheckout = useCartStore((state) => state.addCheck);
+  const itemsCheckout = useStore((state) => state.data.cart.items.checkout);
 
   return (
     <>
@@ -45,26 +43,6 @@ const CheckoutPay = () => {
                       </span>
                       <span className="text-red-600 text-lg leading-6 flex items-center gap-2">
                         <span className="">SL: {item.quantity}</span>
-                        <Button
-                          icon={<PlusOutlined />}
-                          size="small"
-                          onClick={() => {
-                            addToCheckout({
-                              product: item.product,
-                              quantity: 1,
-                            });
-                          }}
-                        ></Button>
-                        <Button
-                          icon={<MinusOutlined />}
-                          size="small"
-                          onClick={() => {
-                            addToCheckout({
-                              product: item.product,
-                              quantity: -1,
-                            });
-                          }}
-                        ></Button>
                       </span>
                     </div>
                   </div>

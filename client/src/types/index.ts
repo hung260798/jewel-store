@@ -1,4 +1,4 @@
-import * as Types from "@/utils/types/entityTypes";
+import * as Types from "@/types/entityTypes";
 
 type WithId<T> = Types.WithId<T>;
 
@@ -16,4 +16,13 @@ type User = FullOptions<Types.User>;
 
 type Cart = WithId<Types.Cart>;
 
-export type { Product, Category, Supplier, User, Cart };
+export type { Cart, Category, Product, Supplier, User };
+
+export type {
+  CartSlice,
+  FilterCriteria,
+  FilterSlice,
+  NewState,
+  StateUpdator,
+  Store,
+} from "./store";

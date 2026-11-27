@@ -1,3 +1,4 @@
+/* eslint-disable react/no-unknown-property */
 import React from "react";
 import { Typography, Row, Col, Card, Timeline, Tag } from "antd";
 import {
@@ -10,6 +11,7 @@ import {
 } from "@ant-design/icons";
 import { FaGem, FaStore } from "react-icons/fa";
 import Head from "next/head";
+import Image from "next/image";
 
 const { Title, Paragraph, Text } = Typography;
 
@@ -25,7 +27,8 @@ const AboutUs = () => {
         <div className="bg-white/10 backdrop-blur-md p-4 md:p-8 rounded-xl md:rounded-2xl border border-white/10 mb-8 md:mb-12 hover:bg-white/20 transition-all cursor-default group">
           <Title
             level={4}
-            className="!text-white group-hover:text-yellow-400 transition-colors !text-lg md:!text-xl">
+            className="!text-white group-hover:text-yellow-400 transition-colors !text-lg md:!text-xl"
+          >
             Tăng tốc tái tạo – Ứng biến vươn cao
           </Title>
           <Paragraph className="!text-gray-300 leading-relaxed text-sm md:text-md">
@@ -49,7 +52,8 @@ const AboutUs = () => {
         <div className="bg-white/10 backdrop-blur-md p-4 md:p-8 rounded-xl md:rounded-2xl border border-white/10 mb-8 md:mb-12 hover:bg-white/20 transition-all cursor-default group">
           <Title
             level={4}
-            className="!text-white group-hover:text-blue-400 transition-colors !text-lg md:!text-xl">
+            className="!text-white group-hover:text-blue-400 transition-colors !text-lg md:!text-xl"
+          >
             Kiến tạo kỳ tích mới
           </Title>
           <Paragraph className="!text-gray-300 leading-relaxed text-sm md:text-md">
@@ -84,7 +88,8 @@ const AboutUs = () => {
         <div className="relative z-10 text-center text-white px-4">
           <Title
             level={1}
-            className="!text-white !mb-4 text-4xl md:text-7xl font-serif tracking-widest uppercase opacity-0 animate-[fadeIn_1s_ease-out_forwards]">
+            className="!text-white !mb-4 text-4xl md:text-7xl font-serif tracking-widest uppercase opacity-0 animate-[fadeIn_1s_ease-out_forwards]"
+          >
             Jewel
           </Title>
           <div className="w-20 h-1 bg-yellow-500 mx-auto mb-6 animate-[scaleIn_0.8s_ease-out_forwards]"></div>
@@ -99,31 +104,38 @@ const AboutUs = () => {
         <Row
           gutter={[32, 32]}
           align="middle"
-          className="mb-16 md:mb-32">
+          className="mb-16 md:mb-32"
+        >
           <Col
             xs={24}
-            lg={12}>
+            lg={12}
+          >
             <div className="relative group">
               <div className="absolute -top-4 -left-4 w-full h-full border-2 border-yellow-500/20 rounded-2xl group-hover:-top-6 group-hover:-left-6 transition-all duration-500"></div>
-              <img
+              <Image
                 src="/brand/showroom.png"
                 alt="Jewel Showroom"
                 className="rounded-2xl shadow-2xl relative z-10 w-full object-cover h-[280px] md:h-[400px] hover:scale-[1.02] transition-transform duration-500"
+                width={300}
+                height={100}
               />
             </div>
           </Col>
           <Col
             xs={24}
-            lg={12}>
+            lg={12}
+          >
             <div className="pl-0 lg:pl-10">
               <Tag
                 color="gold"
-                className="mb-6 uppercase tracking-widest px-4 py-1 font-semibold border-none rounded-full bg-yellow-100 text-yellow-700">
+                className="mb-6 uppercase tracking-widest px-4 py-1 font-semibold border-none rounded-full bg-yellow-100 text-yellow-700"
+              >
                 Tinh hoa kim hoàn
               </Tag>
               <Title
                 level={2}
-                className="text-3xl md:text-5xl font-serif mb-8 leading-tight">
+                className="text-3xl md:text-5xl font-serif mb-8 leading-tight"
+              >
                 Hành trình lan tỏa vẻ đẹp đẳng cấp
               </Title>
               <Paragraph className="text-lg text-gray-600 leading-relaxed mb-10">
@@ -141,7 +153,8 @@ const AboutUs = () => {
                   <div>
                     <Text
                       strong
-                      className="block text-lg mb-1">
+                      className="block text-lg mb-1"
+                    >
                       Mạng lưới chi nhánh
                     </Text>
                     <Text className="text-gray-500">
@@ -156,7 +169,8 @@ const AboutUs = () => {
                   <div>
                     <Text
                       strong
-                      className="block text-lg mb-1">
+                      className="block text-lg mb-1"
+                    >
                       Trụ sở chính
                     </Text>
                     <Text className="text-gray-500">
@@ -174,7 +188,8 @@ const AboutUs = () => {
           <div className="text-center mb-10 md:mb-16">
             <Title
               level={2}
-              className="font-serif text-2xl md:text-4xl">
+              className="font-serif text-2xl md:text-4xl"
+            >
               Tầm nhìn & Sứ mệnh
             </Title>
             <div className="w-16 h-1 bg-yellow-500 mx-auto mt-2"></div>
@@ -182,14 +197,16 @@ const AboutUs = () => {
           <Row gutter={[16, 16]}>
             <Col
               xs={24}
-              md={8}>
+              md={8}
+            >
               <Card className="h-full border-none shadow-sm hover:shadow-2xl transition-all duration-500 bg-white group p-4 text-center">
                 <div className="w-20 h-20 bg-yellow-50 rounded-2xl flex items-center justify-center mx-auto mb-8 group-hover:bg-yellow-500 group-hover:text-white transition-colors duration-500 text-yellow-600">
                   <EyeOutlined style={{ fontSize: 36 }} />
                 </div>
                 <Title
                   level={4}
-                  className="group-hover:text-yellow-600 transition-colors">
+                  className="group-hover:text-yellow-600 transition-colors"
+                >
                   Tầm nhìn
                 </Title>
                 <Paragraph className="text-gray-500 leading-relaxed">
@@ -201,14 +218,16 @@ const AboutUs = () => {
             </Col>
             <Col
               xs={24}
-              md={8}>
+              md={8}
+            >
               <Card className="h-full border-none shadow-sm hover:shadow-2xl transition-all duration-500 bg-white group p-4 text-center">
                 <div className="w-20 h-20 bg-red-50 rounded-2xl flex items-center justify-center mx-auto mb-8 group-hover:bg-red-500 group-hover:text-white transition-colors duration-500 text-red-500">
                   <RocketOutlined style={{ fontSize: 36 }} />
                 </div>
                 <Title
                   level={4}
-                  className="group-hover:text-red-500 transition-colors">
+                  className="group-hover:text-red-500 transition-colors"
+                >
                   Sứ mệnh
                 </Title>
                 <Paragraph className="text-gray-500 leading-relaxed">
@@ -220,14 +239,16 @@ const AboutUs = () => {
             </Col>
             <Col
               xs={24}
-              md={8}>
+              md={8}
+            >
               <Card className="h-full border-none shadow-sm hover:shadow-2xl transition-all duration-500 bg-white group p-4">
                 <div className="w-20 h-20 bg-blue-50 rounded-2xl flex items-center justify-center mx-auto mb-8 group-hover:bg-blue-600 group-hover:text-white transition-colors duration-500 text-blue-500">
                   <HeartOutlined style={{ fontSize: 36 }} />
                 </div>
                 <Title
                   level={4}
-                  className="group-hover:text-blue-600 transition-colors text-center">
+                  className="group-hover:text-blue-600 transition-colors text-center"
+                >
                   Giá trị cốt lõi
                 </Title>
                 <ul className="text-gray-500 space-y-3 mt-4">
@@ -269,7 +290,8 @@ const AboutUs = () => {
           <div className="text-center mb-10 md:mb-20 relative z-10">
             <Title
               level={2}
-              className="!text-white font-serif !mb-2 md:!mb-4 text-2xl md:text-4xl">
+              className="!text-white font-serif !mb-2 md:!mb-4 text-2xl md:text-4xl"
+            >
               Hành trình phát triển
             </Title>
             <Paragraph className="text-gray-400 text-sm md:text-lg">
@@ -283,7 +305,8 @@ const AboutUs = () => {
               {timelineItems.map((item, index) => (
                 <div
                   key={index}
-                  className="bg-white/10 backdrop-blur-md p-6 rounded-2xl border border-white/10">
+                  className="bg-white/10 backdrop-blur-md p-6 rounded-2xl border border-white/10"
+                >
                   <div className="text-2xl font-serif font-bold text-yellow-500 mb-3">
                     {item.label}
                   </div>
@@ -307,12 +330,14 @@ const AboutUs = () => {
           <div className="text-center mb-10 md:mb-16">
             <Tag
               color="blue"
-              className="mb-2 md:mb-4">
+              className="mb-2 md:mb-4"
+            >
               REWARDS & RECOGNITION
             </Tag>
             <Title
               level={2}
-              className="font-serif !mt-0 text-2xl md:text-4xl">
+              className="font-serif !mt-0 text-2xl md:text-4xl"
+            >
               Thành tựu đạt được
             </Title>
             <div className="w-16 h-1 bg-yellow-500 mx-auto mt-2"></div>
@@ -332,7 +357,8 @@ const AboutUs = () => {
                 xs={24}
                 sm={12}
                 md={6}
-                key={index}>
+                key={index}
+              >
                 <div className="bg-white border-b-4 border-b-transparent p-4 md:p-8 rounded-xl md:rounded-2xl text-center shadow-sm hover:shadow-xl hover:border-b-yellow-500 transition-all duration-300 group h-full">
                   <div className="text-yellow-600 mb-4 md:mb-6 group-hover:scale-110 transition-transform duration-300">
                     <TrophyOutlined
@@ -342,7 +368,8 @@ const AboutUs = () => {
                   </div>
                   <Text
                     strong
-                    className="block text-base md:text-lg mb-1 md:mb-2">
+                    className="block text-base md:text-lg mb-1 md:mb-2"
+                  >
                     {item.title}
                   </Text>
                   <Text className="text-gray-400 text-xs md:text-sm italic">
@@ -356,16 +383,19 @@ const AboutUs = () => {
 
         {/* Closing Banner */}
         <div className="relative h-[300px] md:h-[450px] rounded-2xl md:rounded-[3rem] overflow-hidden group">
-          <img
+          <Image
             src="/brand/craftsmanship.png"
             alt="Craftsmanship"
             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-[2000ms]"
+            width={300}
+            height={100}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent flex items-center justify-center text-center p-6 md:p-12">
             <div className="max-w-3xl">
               <Title
                 level={2}
-                className="!text-white mb-4 md:mb-8 text-2xl md:text-5xl font-serif">
+                className="!text-white mb-4 md:mb-8 text-2xl md:text-5xl font-serif"
+              >
                 Mỗi sản phẩm là một tuyệt tác
               </Title>
               <Paragraph className="text-white text-base md:text-xl opacity-90 font-light leading-relaxed hidden md:block">
@@ -387,7 +417,8 @@ const AboutUs = () => {
 
       <style
         jsx
-        global>{`
+        global
+      >{`
         @keyframes fadeIn {
           from {
             opacity: 0;
